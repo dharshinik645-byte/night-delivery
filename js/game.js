@@ -99,13 +99,61 @@
         { x: 862, y: 238, radius: 26, pulse: 0, label: 'H#6', completed: false },
       ];
     } else {
-      // Level 2: tighter pathways, additional obstacles, 4 guards, 2 deliveries
+      // Level 2: tighter pathways, additional obstacles, 4 guards (with patrol routes), 2 deliveries
       state.targetDeliveries = 2;
       state.guards = [
-        { x: 320, y: 310, facing: Math.PI * 0.45, fov: Math.PI / 2.6, visionRange: 125 },
-        { x: 500, y: 385, facing: -Math.PI * 0.75, fov: Math.PI / 2.6, visionRange: 130 },
-        { x: 690, y: 305, facing: Math.PI * 0.65, fov: Math.PI / 2.6, visionRange: 125 },
-        { x: 810, y: 405, facing: -Math.PI * 0.6, fov: Math.PI / 2.6, visionRange: 120 },
+        {
+          x: 320,
+          y: 310,
+          facing: Math.PI * 0.45,
+          fov: Math.PI / 2.6,
+          visionRange: 125,
+          speed: 55,
+          waypointIndex: 1,
+          waypoints: [
+            { x: 250, y: 310 },
+            { x: 390, y: 310 },
+          ],
+        },
+        {
+          x: 500,
+          y: 385,
+          facing: -Math.PI * 0.75,
+          fov: Math.PI / 2.6,
+          visionRange: 130,
+          speed: 60,
+          waypointIndex: 1,
+          waypoints: [
+            { x: 460, y: 385 },
+            { x: 600, y: 385 },
+          ],
+        },
+        {
+          x: 690,
+          y: 305,
+          facing: Math.PI * 0.65,
+          fov: Math.PI / 2.6,
+          visionRange: 125,
+          speed: 55,
+          waypointIndex: 1,
+          waypoints: [
+            { x: 640, y: 270 },
+            { x: 640, y: 365 },
+          ],
+        },
+        {
+          x: 810,
+          y: 405,
+          facing: -Math.PI * 0.6,
+          fov: Math.PI / 2.6,
+          visionRange: 120,
+          speed: 50,
+          waypointIndex: 1,
+          waypoints: [
+            { x: 760, y: 415 },
+            { x: 880, y: 415 },
+          ],
+        },
       ];
       state.obstacles = [
         { x: 260, y: 264, w: 68, h: 30, type: 'car', color: '#2b4570' },
@@ -303,6 +351,25 @@
     }
   }
 
+  function updateGuards(dt) {
+    for (const g of state.guards) {
+      if (!g.waypoints || g.waypoints.length < 2) continue;
+      const target = g.waypoints[g.waypointIndex];
+      const dx = target.x - g.x;
+      const dy = target.y - g.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 4) {
+        g.waypointIndex = (g.waypointIndex + 1) % g.waypoints.length;
+      } else {
+        const step = (g.speed || 50) * dt;
+        g.x += (dx / dist) * Math.min(step, dist);
+        g.y += (dy / dist) * Math.min(step, dist);
+        g.facing = Math.atan2(dy, dx);
+      }
+    }
+  }
+
   function update(dt) {
     const p = state.player;
     let dx = 0;
@@ -359,6 +426,8 @@
     if (state.alertTimer > 0) {
       state.alertTimer = Math.max(0, state.alertTimer - dt);
     }
+
+    updateGuards(dt);
 
     // Check guard vision cones & player collision
     let seenType = false;
