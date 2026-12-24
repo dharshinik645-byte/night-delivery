@@ -9,6 +9,7 @@
   const scoreEl = document.getElementById('score-value');
   const deliveriesEl = document.getElementById('deliveries-value');
   const packageStatusEl = document.getElementById('package-status');
+  const timeValueEl = document.getElementById('time-value');
   const detectionValueEl = document.getElementById('detection-value');
   const detectionFillEl = document.getElementById('detection-fill');
   const overlayTitleEl = overlay.querySelector('h2');
@@ -25,6 +26,8 @@
     score: 0,
     deliveries: 0,
     detection: 0,
+    maxDetection: 0,
+    timeLeft: 60,
     lastTime: 0,
     keys: new Set(),
     stars: [],
@@ -140,11 +143,11 @@
     return Math.abs(diff) <= guard.fov / 2 ? 'vision' : false;
   }
 
-  function triggerFailure() {
+  function triggerFailure(reason = 'Detection reached 100%.') {
     state.running = false;
     state.failed = true;
-    overlayTitleEl.textContent = 'BUSTED!';
-    overlaySubtitleEl.textContent = `Detection reached 100%. You completed ${state.deliveries} deliveries with a score of ${state.score}.`;
+    overlayTitleEl.textContent = reason.includes('Time') ? "TIME'S UP!" : 'BUSTED!';
+    overlaySubtitleEl.textContent = `${reason} You completed ${state.deliveries} deliveries with a score of ${Math.round(state.score)}.`;
     startBtn.textContent = 'Try Again';
     overlay.classList.remove('hidden');
   }
@@ -152,8 +155,12 @@
   function triggerLevelComplete() {
     state.running = false;
     state.failed = true;
+    const timeBonus = Math.round(state.timeLeft * 5);
+    const stealthBonus = state.maxDetection === 0 ? 150 : state.maxDetection < 35 ? 50 : 0;
+    state.score = Math.round(state.score) + timeBonus + stealthBonus;
+    updateHUD();
     overlayTitleEl.textContent = 'LEVEL 1 COMPLETE!';
-    overlaySubtitleEl.textContent = `Package delivered undetected! Final score: ${state.score}.`;
+    overlaySubtitleEl.textContent = `Delivered! Time Bonus: +${timeBonus} | Stealth Bonus: +${stealthBonus} | Final Score: ${state.score}.`;
     startBtn.textContent = 'Play Again';
     overlay.classList.remove('hidden');
   }
@@ -175,7 +182,7 @@
   }
 
   function updateHUD() {
-    scoreEl.textContent = String(state.score);
+    scoreEl.textContent = String(Math.round(state.score));
     deliveriesEl.textContent = String(state.deliveries);
     if (state.player.carrying) {
       packageStatusEl.textContent = 'CARRYING';
@@ -191,6 +198,10 @@
     detectionValueEl.textContent = `${pct}%`;
     detectionFillEl.style.width = `${pct}%`;
     detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
+
+    const secs = Math.ceil(state.timeLeft);
+    timeValueEl.textContent = `${secs}s`;
+    timeValueEl.style.color = secs <= 10 ? '#ff4d6d' : secs <= 20 ? '#ffb84d' : '#4deeea';
   }
 
   function resolveObstacleCollisions(p) {
@@ -294,15 +305,27 @@
 
     if (seenType === 'collision') {
       state.detection = Math.min(100, state.detection + 95 * dt);
+      state.score = Math.max(0, state.score - 25 * dt);
     } else if (seenType === 'vision') {
       state.detection = Math.min(100, state.detection + 55 * dt);
+      state.score = Math.max(0, state.score - 15 * dt);
     } else {
       state.detection = Math.max(0, state.detection - 28 * dt);
+    }
+    state.maxDetection = Math.max(state.maxDetection, state.detection);
+
+    state.timeLeft = Math.max(0, state.timeLeft - dt);
+    if (state.timeLeft < 20) {
+      state.score = Math.max(0, state.score - 5 * dt);
     }
     updateHUD();
 
     if (state.detection >= 100) {
-      triggerFailure();
+      triggerFailure('Detection reached 100%.');
+      return;
+    }
+    if (state.timeLeft <= 0) {
+      triggerFailure('Time ran out before delivery.');
       return;
     }
 
@@ -815,6 +838,8 @@
     state.score = 0;
     state.deliveries = 0;
     state.detection = 0;
+    state.maxDetection = 0;
+    state.timeLeft = 60;
     state.failed = false;
     state.player.x = 120;
     state.player.y = 350;
