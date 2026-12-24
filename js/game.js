@@ -44,6 +44,9 @@
     streetlights: [],
     guards: [],
     obstacles: [],
+    traffic: [],
+    searchlights: [],
+    barriers: [],
     alertTimer: 0,
     player: {
       x: 120,
@@ -98,6 +101,9 @@
       state.dropoffs = [
         { x: 862, y: 238, radius: 26, pulse: 0, label: 'H#6', completed: false },
       ];
+      state.traffic = [];
+      state.searchlights = [];
+      state.barriers = [];
     } else {
       // Level 2: tighter pathways, additional obstacles, 4 guards (with patrol routes), 2 deliveries
       state.targetDeliveries = 2;
@@ -173,6 +179,16 @@
       state.dropoffs = [
         { x: 382, y: 238, radius: 26, pulse: 0, label: 'H#3', completed: false },
         { x: 862, y: 238, radius: 26, pulse: 0, label: 'H#6', completed: false },
+      ];
+      state.traffic = [
+        { x: 80, y: 356, w: 64, h: 28, speed: 105, dir: 1, color: '#2e4a7d' },
+        { x: 780, y: 278, w: 64, h: 28, speed: 95, dir: -1, color: '#4a2e5c' },
+      ];
+      state.searchlights = [
+        { x: 480, y: 242, angle: 0.4, speed: 0.75, fov: Math.PI / 5, range: 145 },
+      ];
+      state.barriers = [
+        { x: 525, y: 254, w: 18, h: 72, timer: 0, period: 4.0, closed: true },
       ];
     }
   }
@@ -349,6 +365,61 @@
         }
       }
     }
+    for (const b of state.barriers) {
+      if (!b.closed) continue;
+      const closestX = Math.max(b.x, Math.min(p.x, b.x + b.w));
+      const closestY = Math.max(b.y, Math.min(p.y, b.y + b.h));
+      const dx = p.x - closestX;
+      const dy = p.y - closestY;
+      const distSq = dx * dx + dy * dy;
+      if (distSq < r * r) {
+        const dist = Math.sqrt(distSq);
+        if (dist > 0.0001) {
+          const overlap = r - dist;
+          p.x += (dx / dist) * overlap;
+          p.y += (dy / dist) * overlap;
+        }
+      }
+    }
+  }
+
+  function updateHazards(dt) {
+    const p = state.player;
+    for (const car of state.traffic) {
+      car.x += car.speed * car.dir * dt;
+      if (car.dir > 0 && car.x > WORLD_WIDTH + 40) car.x = -car.w - 40;
+      if (car.dir < 0 && car.x < -car.w - 40) car.x = WORLD_WIDTH + 40;
+      const closestX = Math.max(car.x, Math.min(p.x, car.x + car.w));
+      const closestY = Math.max(car.y, Math.min(p.y, car.y + car.h));
+      const dx = p.x - closestX;
+      const dy = p.y - closestY;
+      if (dx * dx + dy * dy < 14 * 14) {
+        p.y += p.y < car.y + car.h / 2 ? -18 : 18;
+        state.detection = Math.min(100, state.detection + 15 * dt);
+        state.score = Math.max(0, state.score - 15 * dt);
+      }
+    }
+    for (const sl of state.searchlights) {
+      sl.angle += sl.speed * dt;
+      const dx = p.x - sl.x;
+      const dy = p.y - sl.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= sl.range) {
+        let diff = Math.atan2(dy, dx) - sl.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        if (Math.abs(diff) <= sl.fov / 2) {
+          state.detection = Math.min(100, state.detection + 40 * dt);
+        }
+      }
+    }
+    for (const b of state.barriers) {
+      b.timer += dt;
+      if (b.timer >= b.period) {
+        b.timer = 0;
+        b.closed = !b.closed;
+      }
+    }
   }
 
   function updateGuards(dt) {
@@ -428,6 +499,7 @@
     }
 
     updateGuards(dt);
+    updateHazards(dt);
 
     // Check guard vision cones & player collision
     let seenType = false;
@@ -878,6 +950,57 @@
     }
   }
 
+  function drawHazards() {
+    // Temporarily blocked pathways
+    for (const b of state.barriers) {
+      if (b.closed) {
+        ctx.fillStyle = '#ffb84d';
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.fillStyle = '#141a29';
+        for (let sy = b.y + 4; sy < b.y + b.h - 4; sy += 12) {
+          ctx.fillRect(b.x, sy, b.w, 5);
+        }
+      } else {
+        ctx.strokeStyle = 'rgba(77, 238, 234, 0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Moving traffic
+    for (const car of state.traffic) {
+      ctx.fillStyle = car.color;
+      ctx.beginPath();
+      ctx.roundRect(car.x, car.y, car.w, car.h, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(car.x + 12, car.y + 4, car.w - 24, car.h - 8, 4);
+      ctx.fill();
+
+      // Headlights in travel direction
+      const frontX = car.dir > 0 ? car.x + car.w : car.x - 4;
+      ctx.fillStyle = '#ffeaa7';
+      ctx.fillRect(frontX, car.y + 5, 4, 5);
+      ctx.fillRect(frontX, car.y + car.h - 10, 4, 5);
+    }
+
+    // Rotating searchlights
+    for (const sl of state.searchlights) {
+      const grad = ctx.createRadialGradient(sl.x, sl.y, 8, sl.x, sl.y, sl.range);
+      grad.addColorStop(0, 'rgba(255, 200, 90, 0.35)');
+      grad.addColorStop(1, 'rgba(255, 200, 90, 0.03)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(sl.x, sl.y);
+      ctx.arc(sl.x, sl.y, sl.range, sl.angle - sl.fov / 2, sl.angle + sl.fov / 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
   function drawGuards(timeSec) {
     const pulse = 0.5 + 0.5 * Math.sin(timeSec * 3);
     for (const g of state.guards) {
@@ -937,6 +1060,7 @@
     drawSkyAndCity(timeSec);
     drawRoad();
     drawObstacles();
+    drawHazards();
     drawGuards(timeSec);
     drawObjectives();
     drawPlayer();
