@@ -23,6 +23,8 @@
     keys: new Set(),
     stars: [],
     streetlights: [],
+    guards: [],
+    alertTimer: 0,
     player: {
       x: 160,
       y: WORLD_HEIGHT * 0.65,
@@ -72,6 +74,12 @@
       { x: 540, y: 238, label: 'Maple #4' },
       { x: 704, y: 238, label: 'Maple #5' },
       { x: 862, y: 238, label: 'Maple #6' },
+    ];
+
+    state.guards = [
+      { x: 310, y: 315, radius: 56 },
+      { x: 585, y: 390, radius: 60 },
+      { x: 765, y: 290, radius: 54 },
     ];
   }
 
@@ -172,8 +180,25 @@
     state.parcel.pulse += dt * 3.5;
     state.dropoff.pulse += dt * 2.5;
 
+    if (state.alertTimer > 0) {
+      state.alertTimer = Math.max(0, state.alertTimer - dt);
+    }
+
     // Parcel pickup (handled via interaction key E)
     if (p.carrying) {
+      // Check guard detection zones while carrying a package
+      for (const g of state.guards) {
+        const gDist = Math.hypot(p.x - g.x, p.y - g.y);
+        if (gDist < g.radius) {
+          p.carrying = false;
+          state.score = Math.max(0, state.score - 25);
+          state.alertTimer = 1.6;
+          updateHUD();
+          spawnParcel();
+          return;
+        }
+      }
+
       // Dropoff delivery
       const dist = Math.hypot(p.x - state.dropoff.x, p.y - state.dropoff.y);
       if (dist < state.dropoff.radius + 18) {
@@ -503,14 +528,74 @@
     ctx.restore();
   }
 
+  function drawGuards(timeSec) {
+    const pulse = 0.5 + 0.5 * Math.sin(timeSec * 3);
+    for (const g of state.guards) {
+      // Visible detection zone
+      const zoneGrad = ctx.createRadialGradient(g.x, g.y, 8, g.x, g.y, g.radius);
+      zoneGrad.addColorStop(0, 'rgba(255, 77, 109, 0.22)');
+      zoneGrad.addColorStop(1, 'rgba(255, 77, 109, 0.05)');
+      ctx.fillStyle = zoneGrad;
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 77, 109, ${0.45 + pulse * 0.25})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Guard character
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, 14, 11, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Uniform body
+      ctx.fillStyle = '#1b2238';
+      ctx.beginPath();
+      ctx.roundRect(-8, -6, 16, 15, 4);
+      ctx.fill();
+
+      // Security badge
+      ctx.fillStyle = '#ff4d6d';
+      ctx.fillRect(-2, -2, 4, 4);
+
+      // Head & cap
+      ctx.fillStyle = '#cfd8eb';
+      ctx.beginPath();
+      ctx.arc(0, -11, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#111626';
+      ctx.fillRect(-7, -17, 14, 4);
+      ctx.restore();
+    }
+  }
+
   function render(timestamp) {
     const timeSec = timestamp * 0.001;
     ctx.clearRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
     drawSkyAndCity(timeSec);
     drawRoad();
+    drawGuards(timeSec);
     drawObjectives();
     drawPlayer();
+
+    if (state.alertTimer > 0) {
+      ctx.save();
+      ctx.font = '700 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = `rgba(255, 77, 109, ${Math.min(1, state.alertTimer)})`;
+      ctx.fillText('SPOTTED BY GUARD! Package dropped.', WORLD_WIDTH / 2, 200);
+      ctx.restore();
+    }
   }
 
   function gameLoop(timestamp) {
