@@ -83,9 +83,11 @@
       { x: 862, y: 238, label: 'Maple #6' },
     ];
 
-    // Level 1: beginner-friendly neighborhood with one guarded route
+    // Level 1: static, patrol-free guards placed strategically around obstacles
     state.guards = [
-      { x: 520, y: 315, facing: Math.PI * 0.35, fov: Math.PI / 2.8, visionRange: 125 },
+      { x: 425, y: 315, facing: Math.PI * 0.55, fov: Math.PI / 2.8, visionRange: 120 },
+      { x: 615, y: 395, facing: -Math.PI * 0.65, fov: Math.PI / 2.8, visionRange: 125 },
+      { x: 785, y: 295, facing: Math.PI * 0.8, fov: Math.PI / 2.8, visionRange: 115 },
     ];
 
     state.obstacles = [
