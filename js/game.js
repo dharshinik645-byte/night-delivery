@@ -9,6 +9,7 @@
   const scoreEl = document.getElementById('score-value');
   const deliveriesEl = document.getElementById('deliveries-value');
   const packageStatusEl = document.getElementById('package-status');
+  const targetsStatusEl = document.getElementById('targets-status');
   const timeValueEl = document.getElementById('time-value');
   const detectionValueEl = document.getElementById('detection-value');
   const detectionFillEl = document.getElementById('detection-fill');
@@ -70,6 +71,7 @@
       radius: 26,
       pulse: 0,
     },
+    dropoffs: [],
   };
 
   function setupLevel(level) {
@@ -93,8 +95,9 @@
         { x: 340, y: 464, w: 72, h: 16, type: 'fence' },
         { x: 760, y: 464, w: 80, h: 16, type: 'wall' },
       ];
-      state.dropoff.x = 862;
-      state.dropoff.y = 238;
+      state.dropoffs = [
+        { x: 862, y: 238, radius: 26, pulse: 0, label: 'H#6', completed: false },
+      ];
     } else {
       // Level 2: tighter pathways, additional obstacles, 4 guards, 2 deliveries
       state.targetDeliveries = 2;
@@ -119,8 +122,10 @@
         { x: 250, y: 462, w: 54, h: 24, type: 'garden' },
         { x: 540, y: 462, w: 54, h: 24, type: 'garden' },
       ];
-      state.dropoff.x = 382;
-      state.dropoff.y = 238;
+      state.dropoffs = [
+        { x: 382, y: 238, radius: 26, pulse: 0, label: 'H#3', completed: false },
+        { x: 862, y: 238, radius: 26, pulse: 0, label: 'H#6', completed: false },
+      ];
     }
   }
   function initEnvironment() {
@@ -259,6 +264,12 @@
     const secs = Math.ceil(state.timeLeft);
     timeValueEl.textContent = `${secs}s`;
     timeValueEl.style.color = secs <= 10 ? '#ff4d6d' : secs <= 20 ? '#ffb84d' : '#4deeea';
+
+    if (targetsStatusEl && state.dropoffs.length > 0) {
+      targetsStatusEl.textContent = state.dropoffs
+        .map((d) => `${d.label}: ${d.completed ? 'Done' : 'Pending'}`)
+        .join(' | ');
+    }
   }
 
   function resolveObstacleCollisions(p) {
@@ -341,7 +352,9 @@
     resolveObstacleCollisions(p);
 
     state.parcel.pulse += dt * 3.5;
-    state.dropoff.pulse += dt * 2.5;
+    for (const d of state.dropoffs) {
+      d.pulse += dt * 2.5;
+    }
 
     if (state.alertTimer > 0) {
       state.alertTimer = Math.max(0, state.alertTimer - dt);
@@ -589,25 +602,33 @@
         ctx.restore();
       }
     } else {
-      const r = state.dropoff.radius + Math.sin(state.dropoff.pulse) * 3;
-      ctx.save();
-      ctx.strokeStyle = '#ffb84d';
-      ctx.lineWidth = 3;
-      ctx.shadowColor = '#ffb84d';
-      ctx.shadowBlur = 16;
-      ctx.beginPath();
-      ctx.arc(state.dropoff.x, state.dropoff.y, r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      const dist = Math.hypot(p.x - state.dropoff.x, p.y - state.dropoff.y);
-      if (dist < state.dropoff.radius + 26) {
+      for (const d of state.dropoffs) {
+        if (d.completed) continue;
+        const r = d.radius + Math.sin(d.pulse) * 3;
         ctx.save();
-        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.strokeStyle = '#ffb84d';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#ffb84d';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.font = '700 11px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffd27d';
-        ctx.fillText('[E] Deliver', state.dropoff.x, state.dropoff.y - 32);
+        ctx.fillText(d.label, d.x, d.y + 4);
         ctx.restore();
+
+        const dist = Math.hypot(p.x - d.x, p.y - d.y);
+        if (dist < d.radius + 26) {
+          ctx.save();
+          ctx.font = '600 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffd27d';
+          ctx.fillText('[E] Deliver', d.x, d.y - 32);
+          ctx.restore();
+        }
       }
     }
   }
@@ -963,20 +984,23 @@
           updateHUD();
         }
       } else {
-        const dist = Math.hypot(p.x - state.dropoff.x, p.y - state.dropoff.y);
-        if (dist < state.dropoff.radius + 26) {
-          p.carrying = false;
-          p.deliverTimer = 0.45;
-          state.deliveries += 1;
-          state.score += 100;
-          updateHUD();
-          if (state.deliveries >= state.targetDeliveries) {
-            triggerLevelComplete();
-          } else {
-            state.parcel.x = 150;
-            state.parcel.y = 365;
-            state.dropoff.x = 862;
-            state.dropoff.y = 238;
+        for (const d of state.dropoffs) {
+          if (d.completed) continue;
+          const dist = Math.hypot(p.x - d.x, p.y - d.y);
+          if (dist < d.radius + 26) {
+            d.completed = true;
+            p.carrying = false;
+            p.deliverTimer = 0.45;
+            state.deliveries += 1;
+            state.score += 100;
+            updateHUD();
+            if (state.deliveries >= state.targetDeliveries) {
+              triggerLevelComplete();
+            } else {
+              state.parcel.x = 150;
+              state.parcel.y = 365;
+            }
+            break;
           }
         }
       }
