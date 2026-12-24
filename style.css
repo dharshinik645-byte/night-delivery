@@ -101,6 +101,29 @@ body {
   text-shadow: 0 0 12px rgba(255, 184, 77, 0.45);
 }
 
+.detection-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.detection-bar {
+  width: 72px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.detection-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #ffb84d, #ff4d6d);
+  border-radius: 999px;
+  transition: width 0.08s linear;
+}
+
 .game-container {
   position: relative;
   width: 100%;
