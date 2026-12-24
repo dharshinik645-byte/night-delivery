@@ -59,10 +59,19 @@
       twinkleSpeed: Math.random() * 2 + 1,
     }));
 
-    state.streetlights = [120, 320, 520, 720, 900].map((x) => ({
+    state.streetlights = [95, 295, 495, 695, 885].map((x) => ({
       x,
-      y: WORLD_HEIGHT * 0.46,
+      y: 236,
     }));
+
+    state.deliverySpots = [
+      { x: 78, y: 238, label: 'Maple #1' },
+      { x: 222, y: 238, label: 'Maple #2' },
+      { x: 382, y: 238, label: 'Maple #3' },
+      { x: 540, y: 238, label: 'Maple #4' },
+      { x: 704, y: 238, label: 'Maple #5' },
+      { x: 862, y: 238, label: 'Maple #6' },
+    ];
   }
 
   function resizeCanvas() {
@@ -83,13 +92,20 @@
   }
 
   function spawnParcel() {
-    state.parcel.x = 120 + Math.random() * (WORLD_WIDTH - 240);
-    state.parcel.y = WORLD_HEIGHT * 0.52 + Math.random() * (WORLD_HEIGHT * 0.36);
+    state.parcel.x = 100 + Math.random() * (WORLD_WIDTH - 200);
+    state.parcel.y = 285 + Math.random() * 140;
   }
 
   function spawnDropoff() {
-    state.dropoff.x = 120 + Math.random() * (WORLD_WIDTH - 240);
-    state.dropoff.y = WORLD_HEIGHT * 0.52 + Math.random() * (WORLD_HEIGHT * 0.36);
+    const spots = state.deliverySpots;
+    if (spots && spots.length > 0) {
+      const spot = spots[Math.floor(Math.random() * spots.length)];
+      state.dropoff.x = spot.x;
+      state.dropoff.y = spot.y;
+    } else {
+      state.dropoff.x = 120 + Math.random() * (WORLD_WIDTH - 240);
+      state.dropoff.y = 238;
+    }
   }
 
   function updateHUD() {
@@ -137,10 +153,10 @@
     p.x += p.vx * dt;
     p.y += p.vy * dt;
 
-    // Keep player on the playable night street area
-    const minY = WORLD_HEIGHT * 0.48;
-    const maxY = WORLD_HEIGHT - 28;
-    p.x = Math.max(28, Math.min(WORLD_WIDTH - 28, p.x));
+    // Keep player on the playable neighborhood road & sidewalks
+    const minY = 228;
+    const maxY = WORLD_HEIGHT - 30;
+    p.x = Math.max(24, Math.min(WORLD_WIDTH - 24, p.x));
     p.y = Math.max(minY, Math.min(maxY, p.y));
 
     state.parcel.pulse += dt * 3.5;
@@ -170,11 +186,12 @@
   }
 
   function drawSkyAndCity(timeSec) {
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT * 0.48);
+    const horizonY = 222;
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
     skyGrad.addColorStop(0, '#050814');
     skyGrad.addColorStop(1, '#101b36');
     ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT * 0.48);
+    ctx.fillRect(0, 0, WORLD_WIDTH, horizonY);
 
     // Stars
     for (const s of state.stars) {
@@ -191,39 +208,59 @@
     ctx.shadowColor = 'rgba(200, 220, 255, 0.45)';
     ctx.shadowBlur = 24;
     ctx.beginPath();
-    ctx.arc(820, 76, 24, 0, Math.PI * 2);
+    ctx.arc(820, 68, 22, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Neighborhood houses with warm lit windows
+    // Yard & garden grass strip behind upper sidewalk
+    ctx.fillStyle = '#0b1824';
+    ctx.fillRect(0, horizonY - 12, WORLD_WIDTH, 14);
+
+    // Picket fences between houses
+    ctx.fillStyle = '#253352';
+    for (let fx = 8; fx < WORLD_WIDTH; fx += 14) {
+      ctx.fillRect(fx, horizonY - 18, 4, 16);
+    }
+    ctx.fillRect(0, horizonY - 13, WORLD_WIDTH, 3);
+
+    // Neighborhood houses with chimneys, doors, gardens, and warm lit windows
     const houses = [
-      { x: 24, w: 96, h: 66, roof: 28, lit: [true, false] },
-      { x: 165, w: 110, h: 74, roof: 32, lit: [true, true] },
-      { x: 330, w: 92, h: 62, roof: 26, lit: [false, true] },
-      { x: 475, w: 118, h: 78, roof: 34, lit: [true, true] },
-      { x: 650, w: 98, h: 68, roof: 28, lit: [true, false] },
-      { x: 805, w: 112, h: 72, roof: 30, lit: [false, true] },
+      { x: 28, w: 100, h: 72, roof: 30, lit: [true, false], color: '#131d36', roofColor: '#1d2b4d' },
+      { x: 172, w: 104, h: 78, roof: 32, lit: [true, true], color: '#16223d', roofColor: '#223157' },
+      { x: 332, w: 98, h: 68, roof: 28, lit: [false, true], color: '#121b33', roofColor: '#1b2847' },
+      { x: 488, w: 108, h: 82, roof: 34, lit: [true, true], color: '#16223d', roofColor: '#24345c' },
+      { x: 654, w: 100, h: 70, roof: 28, lit: [true, false], color: '#131d36', roofColor: '#1d2b4d' },
+      { x: 812, w: 104, h: 76, roof: 30, lit: [false, true], color: '#16223d', roofColor: '#223157' },
     ];
 
-    const horizonY = WORLD_HEIGHT * 0.46;
     for (const h of houses) {
       const topY = horizonY - h.h;
-      ctx.fillStyle = '#0d1529';
+
+      // Chimney
+      ctx.fillStyle = '#1b2642';
+      ctx.fillRect(h.x + h.w - 24, topY - h.roof + 4, 12, 22);
+
+      // House body
+      ctx.fillStyle = h.color;
       ctx.fillRect(h.x, topY, h.w, h.h);
 
       // Pitched roof
-      ctx.fillStyle = '#141f3a';
+      ctx.fillStyle = h.roofColor;
       ctx.beginPath();
-      ctx.moveTo(h.x - 6, topY);
+      ctx.moveTo(h.x - 7, topY);
       ctx.lineTo(h.x + h.w / 2, topY - h.roof);
-      ctx.lineTo(h.x + h.w + 6, topY);
+      ctx.lineTo(h.x + h.w + 7, topY);
       ctx.closePath();
       ctx.fill();
 
+      // Front door
+      ctx.fillStyle = '#2c3d66';
+      ctx.fillRect(h.x + h.w / 2 - 9, horizonY - 28, 18, 28);
+      ctx.fillStyle = '#ffd27d';
+      ctx.fillRect(h.x + h.w / 2 + 4, horizonY - 15, 3, 3);
+
       // Windows
-      const winW = 16;
-      const winH = 18;
-      const positions = [h.x + 18, h.x + h.w - 34];
+      const positions = [h.x + 14, h.x + h.w - 30];
       positions.forEach((wx, idx) => {
         const isLit = h.lit[idx];
         ctx.fillStyle = isLit ? '#ffcf70' : '#182442';
@@ -231,39 +268,80 @@
           ctx.shadowColor = 'rgba(255, 207, 112, 0.55)';
           ctx.shadowBlur = 12;
         }
-        ctx.fillRect(wx, topY + 18, winW, winH);
+        ctx.fillRect(wx, topY + 18, 16, 18);
         ctx.shadowBlur = 0;
       });
+
+      // Garden shrubs flanking the front door
+      ctx.fillStyle = '#12303a';
+      ctx.beginPath();
+      ctx.arc(h.x + 16, horizonY - 5, 9, 0, Math.PI * 2);
+      ctx.arc(h.x + h.w - 16, horizonY - 5, 9, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
   function drawRoad() {
-    const roadTop = WORLD_HEIGHT * 0.46;
-    ctx.fillStyle = '#0c111d';
-    ctx.fillRect(0, roadTop, WORLD_WIDTH, WORLD_HEIGHT - roadTop);
+    const upperSidewalkY = 222;
+    const roadTop = 254;
+    const roadBottom = 448;
+    const lowerSidewalkY = 448;
 
-    // Sidewalk edge
-    ctx.fillStyle = '#1b243b';
-    ctx.fillRect(0, roadTop, WORLD_WIDTH, 10);
+    // Upper sidewalk
+    ctx.fillStyle = '#1a2338';
+    ctx.fillRect(0, upperSidewalkY, WORLD_WIDTH, roadTop - upperSidewalkY);
+    ctx.fillStyle = '#263352';
+    ctx.fillRect(0, roadTop - 4, WORLD_WIDTH, 4);
+
+    // Sidewalk paving lines
+    ctx.strokeStyle = 'rgba(10, 14, 26, 0.45)';
+    ctx.lineWidth = 1.5;
+    for (let sx = 0; sx < WORLD_WIDTH; sx += 48) {
+      ctx.beginPath();
+      ctx.moveTo(sx, upperSidewalkY);
+      ctx.lineTo(sx, roadTop);
+      ctx.stroke();
+    }
+
+    // Asphalt road
+    ctx.fillStyle = '#0c111d';
+    ctx.fillRect(0, roadTop, WORLD_WIDTH, roadBottom - roadTop);
 
     // Dashed center lane
-    ctx.strokeStyle = 'rgba(255, 184, 77, 0.35)';
+    ctx.strokeStyle = 'rgba(255, 184, 77, 0.4)';
     ctx.lineWidth = 3;
     ctx.setLineDash([28, 22]);
     ctx.beginPath();
-    ctx.moveTo(0, WORLD_HEIGHT * 0.72);
-    ctx.lineTo(WORLD_WIDTH, WORLD_HEIGHT * 0.72);
+    ctx.moveTo(0, (roadTop + roadBottom) / 2);
+    ctx.lineTo(WORLD_WIDTH, (roadTop + roadBottom) / 2);
     ctx.stroke();
     ctx.setLineDash([]);
+
+    // Lower sidewalk & garden border
+    ctx.fillStyle = '#1a2338';
+    ctx.fillRect(0, lowerSidewalkY, WORLD_WIDTH, 32);
+    ctx.fillStyle = '#263352';
+    ctx.fillRect(0, lowerSidewalkY, WORLD_WIDTH, 4);
+
+    // Lower garden grass & hedges
+    ctx.fillStyle = '#0b1824';
+    ctx.fillRect(0, lowerSidewalkY + 32, WORLD_WIDTH, WORLD_HEIGHT - (lowerSidewalkY + 32));
+    ctx.fillStyle = '#12303a';
+    for (let gx = 20; gx < WORLD_WIDTH; gx += 64) {
+      ctx.beginPath();
+      ctx.arc(gx, WORLD_HEIGHT - 16, 16, 0, Math.PI * 2);
+      ctx.arc(gx + 20, WORLD_HEIGHT - 12, 13, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Streetlights
     for (const light of state.streetlights) {
       ctx.fillStyle = '#253252';
-      ctx.fillRect(light.x - 2, light.y - 42, 4, 42);
+      ctx.fillRect(light.x - 2, light.y - 44, 4, 44);
 
       const glow = ctx.createRadialGradient(
         light.x,
-        light.y - 42,
+        light.y - 44,
         2,
         light.x,
         light.y - 10,
@@ -278,7 +356,7 @@
 
       ctx.fillStyle = '#ffd27d';
       ctx.beginPath();
-      ctx.arc(light.x, light.y - 42, 3.5, 0, Math.PI * 2);
+      ctx.arc(light.x, light.y - 44, 3.5, 0, Math.PI * 2);
       ctx.fill();
     }
   }
