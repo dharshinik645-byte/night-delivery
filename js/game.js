@@ -298,27 +298,55 @@
     ctx.rotate(p.angle);
 
     // Headlight cone
-    const beam = ctx.createRadialGradient(p.width * 0.5, 0, 4, p.width * 0.5 + 110, 0, 125);
-    beam.addColorStop(0, 'rgba(255, 238, 170, 0.42)');
+    const beam = ctx.createRadialGradient(p.width * 0.45, 0, 4, p.width * 0.45 + 115, 0, 130);
+    beam.addColorStop(0, 'rgba(255, 238, 170, 0.45)');
     beam.addColorStop(1, 'rgba(255, 238, 170, 0)');
     ctx.fillStyle = beam;
     ctx.beginPath();
-    ctx.moveTo(p.width * 0.45, -6);
-    ctx.lineTo(p.width * 0.45 + 150, -52);
-    ctx.lineTo(p.width * 0.45 + 150, 52);
-    ctx.lineTo(p.width * 0.45, 6);
+    ctx.moveTo(p.width * 0.4, -5);
+    ctx.lineTo(p.width * 0.4 + 155, -52);
+    ctx.lineTo(p.width * 0.4 + 155, 52);
+    ctx.lineTo(p.width * 0.4, 5);
     ctx.closePath();
     ctx.fill();
 
-    // Vehicle body
-    ctx.fillStyle = p.carrying ? '#ffb84d' : '#4deeea';
+    // Tires
+    ctx.fillStyle = '#070a12';
     ctx.beginPath();
-    ctx.roundRect(-p.width / 2, -p.height / 2, p.width, p.height, 6);
+    ctx.roundRect(-p.width / 2 + 2, -p.height / 2 - 2, 11, 5, 2);
+    ctx.roundRect(p.width / 2 - 13, -p.height / 2 - 2, 11, 5, 2);
+    ctx.roundRect(-p.width / 2 + 2, p.height / 2 - 3, 11, 5, 2);
+    ctx.roundRect(p.width / 2 - 13, p.height / 2 - 3, 11, 5, 2);
     ctx.fill();
 
-    // Cabin windshield
+    // Delivery scooter / van body
+    ctx.fillStyle = '#1e2c4f';
+    ctx.beginPath();
+    ctx.roundRect(-p.width / 2, -p.height / 2, p.width, p.height, 7);
+    ctx.fill();
+
+    // Delivery cargo box (glows amber when carrying a parcel)
+    ctx.fillStyle = p.carrying ? '#ffb84d' : '#4deeea';
+    if (p.carrying) {
+      ctx.shadowColor = 'rgba(255, 184, 77, 0.65)';
+      ctx.shadowBlur = 12;
+    }
+    ctx.beginPath();
+    ctx.roundRect(-p.width / 2 + 3, -p.height / 2 + 3, 16, p.height - 6, 4);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Courier helmet & shoulders
+    ctx.fillStyle = '#e6edf7';
+    ctx.beginPath();
+    ctx.arc(4, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#0d1528';
-    ctx.fillRect(2, -p.height / 2 + 3, 12, p.height - 6);
+    ctx.fillRect(6, -4, 4, 8);
+
+    // Taillight
+    ctx.fillStyle = '#ff4d6d';
+    ctx.fillRect(-p.width / 2 - 1, -5, 3, 10);
 
     ctx.restore();
   }
