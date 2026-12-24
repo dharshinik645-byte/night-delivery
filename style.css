@@ -143,6 +143,62 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+.touch-controls {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .touch-controls {
+    display: flex;
+  }
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  border: 1px solid rgba(120, 160, 255, 0.3);
+  background: rgba(13, 19, 36, 0.65);
+  color: var(--text-primary);
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+  backdrop-filter: blur(4px);
+}
+
+.touch-btn:active {
+  background: rgba(77, 238, 234, 0.25);
+}
+
+.touch-btn.up { grid-column: 2; grid-row: 1; }
+.touch-btn.left { grid-column: 1; grid-row: 2; }
+.touch-btn.right { grid-column: 3; grid-row: 2; }
+.touch-btn.down { grid-column: 2; grid-row: 3; }
+
+.touch-btn.action {
+  pointer-events: auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  color: var(--accent-amber);
+  border-color: rgba(255, 184, 77, 0.45);
+  font-size: 1.1rem;
 }
 
 .overlay {

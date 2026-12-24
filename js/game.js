@@ -1314,6 +1314,27 @@
   window.addEventListener('resize', resizeCanvas);
   startBtn.addEventListener('click', startGame);
 
+  // Mobile touch controls
+  document.querySelectorAll('.touch-btn[data-key]').forEach((btn) => {
+    const key = btn.getAttribute('data-key');
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      state.keys.add(key);
+    });
+    const release = () => state.keys.delete(key);
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('pointerleave', release);
+  });
+
+  const touchActionBtn = document.getElementById('touch-action');
+  if (touchActionBtn) {
+    touchActionBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' }));
+    });
+  }
+
   initEnvironment();
   resizeCanvas();
   updateHUD();

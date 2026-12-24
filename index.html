@@ -50,6 +50,16 @@
     <div id="game-container" class="game-container">
       <canvas id="gameCanvas" aria-label="Night Delivery 2D Canvas Game"></canvas>
 
+      <div id="touch-controls" class="touch-controls" aria-hidden="true">
+        <div class="dpad">
+          <button type="button" class="touch-btn up" data-key="ArrowUp">▲</button>
+          <button type="button" class="touch-btn left" data-key="ArrowLeft">◀</button>
+          <button type="button" class="touch-btn right" data-key="ArrowRight">▶</button>
+          <button type="button" class="touch-btn down" data-key="ArrowDown">▼</button>
+        </div>
+        <button type="button" id="touch-action" class="touch-btn action">E</button>
+      </div>
+
       <div id="overlay" class="overlay">
         <div class="overlay-card">
           <div class="title-badge">MIDNIGHT COURIER</div>
