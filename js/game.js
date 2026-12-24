@@ -555,11 +555,6 @@
         stepTimer = 0.28;
       }
     }
-    if (alertCooldown > 0) alertCooldown -= dt;
-    if (seenType && alertCooldown <= 0) {
-      playAlertSound();
-      alertCooldown = 0.7;
-    }
     if (p.deliverTimer > 0) {
       p.deliverTimer = Math.max(0, p.deliverTimer - dt);
     }
@@ -606,6 +601,12 @@
       if (hit === 'vision') {
         seenType = 'vision';
       }
+    }
+
+    if (alertCooldown > 0) alertCooldown -= dt;
+    if (seenType && alertCooldown <= 0) {
+      playAlertSound();
+      alertCooldown = 0.7;
     }
 
     if (seenType === 'collision') {
