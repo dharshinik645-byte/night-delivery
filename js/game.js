@@ -8,6 +8,7 @@
   const startBtn = document.getElementById('start-btn');
   const scoreEl = document.getElementById('score-value');
   const deliveriesEl = document.getElementById('deliveries-value');
+  const packageStatusEl = document.getElementById('package-status');
 
   // Logical coordinate space (16:9)
   const WORLD_WIDTH = 960;
@@ -37,8 +38,8 @@
       deliverTimer: 0,
     },
     parcel: {
-      x: 420,
-      y: 340,
+      x: 215,
+      y: WORLD_HEIGHT * 0.65,
       radius: 12,
       pulse: 0,
     },
@@ -111,6 +112,15 @@
   function updateHUD() {
     scoreEl.textContent = String(state.score);
     deliveriesEl.textContent = String(state.deliveries);
+    if (state.player.carrying) {
+      packageStatusEl.textContent = 'CARRYING';
+      packageStatusEl.classList.remove('status-none');
+      packageStatusEl.classList.add('status-carrying');
+    } else {
+      packageStatusEl.textContent = 'NONE';
+      packageStatusEl.classList.remove('status-carrying');
+      packageStatusEl.classList.add('status-none');
+    }
   }
 
   function update(dt) {
@@ -162,15 +172,8 @@
     state.parcel.pulse += dt * 3.5;
     state.dropoff.pulse += dt * 2.5;
 
-    // Parcel pickup
-    if (!p.carrying) {
-      const dist = Math.hypot(p.x - state.parcel.x, p.y - state.parcel.y);
-      if (dist < state.parcel.radius + 22) {
-        p.carrying = true;
-        state.score += 25;
-        updateHUD();
-      }
-    } else {
+    // Parcel pickup (handled via interaction key E)
+    if (p.carrying) {
       // Dropoff delivery
       const dist = Math.hypot(p.x - state.dropoff.x, p.y - state.dropoff.y);
       if (dist < state.dropoff.radius + 18) {
@@ -374,6 +377,16 @@
       ctx.arc(state.parcel.x, state.parcel.y, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+
+      const dist = Math.hypot(p.x - state.parcel.x, p.y - state.parcel.y);
+      if (dist < state.parcel.radius + 32) {
+        ctx.save();
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e6edf7';
+        ctx.fillText('[E] Pick up', state.parcel.x, state.parcel.y - 22);
+        ctx.restore();
+      }
     } else {
       const r = state.dropoff.radius + Math.sin(state.dropoff.pulse) * 3;
       ctx.save();
@@ -543,6 +556,16 @@
       state.paused = !state.paused;
       overlay.classList.toggle('hidden', !state.paused);
       startBtn.textContent = state.paused ? 'Resume' : 'Play';
+      return;
+    }
+    if (e.code === 'KeyE' && state.running && !state.paused && !state.player.carrying) {
+      const p = state.player;
+      const dist = Math.hypot(p.x - state.parcel.x, p.y - state.parcel.y);
+      if (dist < state.parcel.radius + 32) {
+        p.carrying = true;
+        state.score += 25;
+        updateHUD();
+      }
       return;
     }
     state.keys.add(e.code);

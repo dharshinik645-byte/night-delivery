@@ -92,6 +92,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.stat-value.status-none {
+  color: var(--text-muted);
+}
+
+.stat-value.status-carrying {
+  color: var(--accent-amber);
+  text-shadow: 0 0 12px rgba(255, 184, 77, 0.45);
+}
+
 .game-container {
   position: relative;
   width: 100%;
