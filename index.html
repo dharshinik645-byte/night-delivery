@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Night Delivery</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="hud">
+      <div class="hud-brand">
+        <span class="status-dot"></span>
+        <h1>NIGHT DELIVERY</h1>
+      </div>
+      <div class="hud-stats">
+        <div class="stat">
+          <span class="stat-label">DELIVERIES</span>
+          <span id="deliveries-value" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">SCORE</span>
+          <span id="score-value" class="stat-value">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="game-container" class="game-container">
+      <canvas id="gameCanvas" aria-label="Night Delivery 2D Canvas Game"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <div class="title-badge">MIDNIGHT COURIER</div>
+          <h2>NIGHT DELIVERY</h2>
+          <p class="overlay-subtitle">
+            Cruise through quiet midnight neighborhoods, pick up glowing parcels, and deliver them before dawn.
+          </p>
+          <ul class="instructions-list">
+            <li><span class="inst-key"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd></span><span>Steer your delivery van</span></li>
+            <li><span class="inst-key"><span class="dot cyan"></span></span><span>Drive over cyan parcels to pick them up</span></li>
+            <li><span class="inst-key"><span class="dot amber"></span></span><span>Drop off at amber delivery zones</span></li>
+            <li><span class="inst-key"><kbd>P</kbd></span><span>Pause or resume your shift</span></li>
+          </ul>
+          <button id="start-btn" class="btn-primary" type="button">Play</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
