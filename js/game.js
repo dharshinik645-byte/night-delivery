@@ -33,8 +33,8 @@
     obstacles: [],
     alertTimer: 0,
     player: {
-      x: 160,
-      y: WORLD_HEIGHT * 0.65,
+      x: 120,
+      y: 350,
       width: 32,
       height: 36,
       vx: 0,
@@ -48,13 +48,13 @@
     },
     parcel: {
       x: 215,
-      y: WORLD_HEIGHT * 0.65,
+      y: 350,
       radius: 12,
       pulse: 0,
     },
     dropoff: {
-      x: 800,
-      y: 380,
+      x: 862,
+      y: 238,
       radius: 26,
       pulse: 0,
     },
@@ -83,10 +83,9 @@
       { x: 862, y: 238, label: 'Maple #6' },
     ];
 
+    // Level 1: beginner-friendly neighborhood with one guarded route
     state.guards = [
-      { x: 310, y: 315, facing: Math.PI * 0.25, fov: Math.PI / 2.6, visionRange: 130 },
-      { x: 585, y: 390, facing: -Math.PI * 0.75, fov: Math.PI / 2.6, visionRange: 135 },
-      { x: 765, y: 290, facing: Math.PI * 0.6, fov: Math.PI / 2.6, visionRange: 125 },
+      { x: 520, y: 315, facing: Math.PI * 0.35, fov: Math.PI / 2.8, visionRange: 125 },
     ];
 
     state.obstacles = [
@@ -789,13 +788,15 @@
     state.deliveries = 0;
     state.detection = 0;
     state.failed = false;
-    state.player.x = 160;
-    state.player.y = WORLD_HEIGHT * 0.65;
+    state.player.x = 120;
+    state.player.y = 350;
     state.player.vx = 0;
     state.player.vy = 0;
     state.player.carrying = false;
     state.parcel.x = 215;
-    state.parcel.y = WORLD_HEIGHT * 0.65;
+    state.parcel.y = 350;
+    state.dropoff.x = 862;
+    state.dropoff.y = 238;
     overlayTitleEl.textContent = 'NIGHT DELIVERY';
     overlaySubtitleEl.textContent =
       'Cruise through quiet midnight neighborhoods, pick up glowing parcels, and deliver them before dawn.';
