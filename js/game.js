@@ -1111,7 +1111,7 @@
     state.deliveries = 0;
     state.detection = 0;
     state.maxDetection = 0;
-    state.timeLeft = 60;
+    state.timeLeft = nextLevel === 2 ? 75 : 60;
     state.failed = false;
     state.levelComplete = false;
     state.player.x = 120;
