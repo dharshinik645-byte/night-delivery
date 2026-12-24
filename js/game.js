@@ -14,6 +14,11 @@
   const detectionFillEl = document.getElementById('detection-fill');
   const overlayTitleEl = overlay.querySelector('h2');
   const overlaySubtitleEl = overlay.querySelector('.overlay-subtitle');
+  const instructionsListEl = document.getElementById('instructions-list');
+  const victoryStatsEl = document.getElementById('victory-stats');
+  const vTimeEl = document.getElementById('v-time');
+  const vScoreEl = document.getElementById('v-score');
+  const vStealthEl = document.getElementById('v-stealth');
 
   // Logical coordinate space (16:9)
   const WORLD_WIDTH = 960;
@@ -23,6 +28,9 @@
     running: false,
     paused: false,
     failed: false,
+    levelComplete: false,
+    level: 1,
+    level2Unlocked: false,
     score: 0,
     deliveries: 0,
     detection: 0,
@@ -146,6 +154,9 @@
   function triggerFailure(reason = 'Detection reached 100%.') {
     state.running = false;
     state.failed = true;
+    state.levelComplete = false;
+    victoryStatsEl.classList.add('hidden');
+    instructionsListEl.classList.remove('hidden');
     overlayTitleEl.textContent = reason.includes('Time') ? "TIME'S UP!" : 'BUSTED!';
     overlaySubtitleEl.textContent = `${reason} You completed ${state.deliveries} deliveries with a score of ${Math.round(state.score)}.`;
     startBtn.textContent = 'Try Again';
@@ -154,14 +165,30 @@
 
   function triggerLevelComplete() {
     state.running = false;
-    state.failed = true;
+    state.levelComplete = true;
+    state.level2Unlocked = true;
+    const elapsed = Math.max(0.1, 60 - state.timeLeft);
     const timeBonus = Math.round(state.timeLeft * 5);
     const stealthBonus = state.maxDetection === 0 ? 150 : state.maxDetection < 35 ? 50 : 0;
+    const stealthLabel =
+      state.maxDetection === 0
+        ? 'Ghost (0%)'
+        : state.maxDetection < 35
+          ? `Clean (${Math.round(state.maxDetection)}%)`
+          : `Spotted (${Math.round(state.maxDetection)}%)`;
+
     state.score = Math.round(state.score) + timeBonus + stealthBonus;
     updateHUD();
-    overlayTitleEl.textContent = 'LEVEL 1 COMPLETE!';
-    overlaySubtitleEl.textContent = `Delivered! Time Bonus: +${timeBonus} | Stealth Bonus: +${stealthBonus} | Final Score: ${state.score}.`;
-    startBtn.textContent = 'Play Again';
+
+    vTimeEl.textContent = `${elapsed.toFixed(1)}s`;
+    vScoreEl.textContent = String(state.score);
+    vStealthEl.textContent = stealthLabel;
+    victoryStatsEl.classList.remove('hidden');
+    instructionsListEl.classList.add('hidden');
+
+    overlayTitleEl.textContent = `LEVEL ${state.level} COMPLETE!`;
+    overlaySubtitleEl.textContent = `Package delivered! Time Bonus: +${timeBonus} | Stealth Bonus: +${stealthBonus}. Level 2 is now unlocked!`;
+    startBtn.textContent = 'Continue';
     overlay.classList.remove('hidden');
   }
   function spawnParcel() {
@@ -834,13 +861,15 @@
     requestAnimationFrame(gameLoop);
   }
 
-  function resetGame() {
+  function resetGame(nextLevel = 1) {
+    state.level = nextLevel;
     state.score = 0;
     state.deliveries = 0;
     state.detection = 0;
     state.maxDetection = 0;
     state.timeLeft = 60;
     state.failed = false;
+    state.levelComplete = false;
     state.player.x = 120;
     state.player.y = 350;
     state.player.vx = 0;
@@ -850,6 +879,8 @@
     state.parcel.y = 350;
     state.dropoff.x = 862;
     state.dropoff.y = 238;
+    victoryStatsEl.classList.add('hidden');
+    instructionsListEl.classList.remove('hidden');
     overlayTitleEl.textContent = 'NIGHT DELIVERY';
     overlaySubtitleEl.textContent =
       'Cruise through quiet midnight neighborhoods, pick up glowing parcels, and deliver them before dawn.';
@@ -858,8 +889,10 @@
   }
 
   function startGame() {
-    if (state.failed) {
-      resetGame();
+    if (state.levelComplete) {
+      resetGame(2);
+    } else if (state.failed) {
+      resetGame(state.level);
     }
     if (!state.running) {
       state.running = true;

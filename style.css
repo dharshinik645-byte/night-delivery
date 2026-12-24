@@ -212,6 +212,39 @@ body {
   margin-bottom: 1.25rem;
 }
 
+.instructions-list.hidden,
+.victory-stats.hidden {
+  display: none;
+}
+
+.victory-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+
+.v-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  background: rgba(6, 10, 22, 0.72);
+  border: 1px solid rgba(120, 160, 255, 0.18);
+  border-radius: 10px;
+}
+
+.v-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.v-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
 .instructions-list {
   list-style: none;
   display: flex;

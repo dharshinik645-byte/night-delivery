@@ -52,7 +52,21 @@
           <p class="overlay-subtitle">
             Cruise through quiet midnight neighborhoods, pick up glowing parcels, and deliver them before dawn.
           </p>
-          <ul class="instructions-list">
+          <div id="victory-stats" class="victory-stats hidden">
+            <div class="v-stat">
+              <span class="v-label">COMPLETION TIME</span>
+              <span id="v-time" class="v-value">0s</span>
+            </div>
+            <div class="v-stat">
+              <span class="v-label">FINAL SCORE</span>
+              <span id="v-score" class="v-value">0</span>
+            </div>
+            <div class="v-stat">
+              <span class="v-label">STEALTH</span>
+              <span id="v-stealth" class="v-value">Ghost</span>
+            </div>
+          </div>
+          <ul id="instructions-list" class="instructions-list">
             <li><span class="inst-key"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd></span><span>Steer your delivery van</span></li>
             <li><span class="inst-key"><span class="dot cyan"></span><kbd>E</kbd></span><span>Approach cyan parcels and press E to pick up</span></li>
             <li><span class="inst-key"><span class="dot amber"></span><kbd>E</kbd></span><span>Press E at amber delivery zones to drop off</span></li>
