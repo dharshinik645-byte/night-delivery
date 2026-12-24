@@ -155,6 +155,7 @@
     startBtn.textContent = 'Play Again';
     overlay.classList.remove('hidden');
   }
+  function spawnParcel() {
     state.parcel.x = 100 + Math.random() * (WORLD_WIDTH - 200);
     state.parcel.y = 285 + Math.random() * 140;
   }
@@ -271,22 +272,6 @@
 
     state.parcel.pulse += dt * 3.5;
     state.dropoff.pulse += dt * 2.5;
-
-    if (state.running && !state.paused) {
-      const objText = state.player.carrying
-        ? 'Objective: Deliver the package to the amber zone [E] without being detected'
-        : 'Objective: Pick up the cyan package [E]';
-      ctx.save();
-      ctx.font = '600 13px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(13, 19, 36, 0.78)';
-      ctx.beginPath();
-      ctx.roundRect(WORLD_WIDTH / 2 - 230, 12, 460, 28, 999);
-      ctx.fill();
-      ctx.fillStyle = state.player.carrying ? '#ffb84d' : '#4deeea';
-      ctx.fillText(objText, WORLD_WIDTH / 2, 30);
-      ctx.restore();
-    }
 
     if (state.alertTimer > 0) {
       state.alertTimer = Math.max(0, state.alertTimer - dt);
