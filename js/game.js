@@ -44,35 +44,19 @@
       walkBlend: 0,
       animTime: 0,
       deliverTimer: 0,
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  },
+    },
     parcel: {
       x: 215,
       y: WORLD_HEIGHT * 0.65,
       radius: 12,
       pulse: 0,
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  },
+    },
     dropoff: {
       x: 800,
       y: 380,
       radius: 26,
       pulse: 0,
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  },
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
+    },
   };
 
   function initEnvironment() {
@@ -82,20 +66,12 @@
       r: Math.random() * 1.5 + 0.4,
       alpha: Math.random() * 0.6 + 0.25,
       twinkleSpeed: Math.random() * 2 + 1,
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }));
+    }));
 
     state.streetlights = [95, 295, 495, 695, 885].map((x) => ({
       x,
       y: 236,
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }));
+    }));
 
     state.deliverySpots = [
       { x: 78, y: 238, label: 'Maple #1' },
@@ -111,10 +87,6 @@
       { x: 585, y: 390, facing: -Math.PI * 0.75, fov: Math.PI / 2.6, visionRange: 135 },
       { x: 765, y: 290, facing: Math.PI * 0.6, fov: Math.PI / 2.6, visionRange: 125 },
     ];
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
   }
 
   function resizeCanvas() {
@@ -132,10 +104,6 @@
       0,
       0
     );
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
   }
 
   function isPointInVisionCone(px, py, guard) {
@@ -163,10 +131,6 @@
   }
     state.parcel.x = 100 + Math.random() * (WORLD_WIDTH - 200);
     state.parcel.y = 285 + Math.random() * 140;
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
   }
 
   function spawnDropoff() {
@@ -175,22 +139,10 @@
       const spot = spots[Math.floor(Math.random() * spots.length)];
       state.dropoff.x = spot.x;
       state.dropoff.y = spot.y;
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  } else {
+    } else {
       state.dropoff.x = 120 + Math.random() * (WORLD_WIDTH - 240);
       state.dropoff.y = 238;
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
+    }
   }
 
   function updateHUD() {
@@ -200,19 +152,12 @@
       packageStatusEl.textContent = 'CARRYING';
       packageStatusEl.classList.remove('status-none');
       packageStatusEl.classList.add('status-carrying');
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  } else {
+    } else {
       packageStatusEl.textContent = 'NONE';
       packageStatusEl.classList.remove('status-carrying');
       packageStatusEl.classList.add('status-none');
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
+
     const pct = Math.round(state.detection);
     detectionValueEl.textContent = `${pct}%`;
     detectionFillEl.style.width = `${pct}%`;
@@ -240,29 +185,13 @@
 
       if (Math.abs(dx) >= Math.abs(dy)) {
         p.dir = dx > 0 ? 'right' : 'left';
-        const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  } else {
+      } else {
         p.dir = dy > 0 ? 'down' : 'up';
-        const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  } else {
+      }
+    } else {
       p.vx *= 0.82;
       p.vy *= 0.82;
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
 
     // Smoothly blend between idle (0) and walking (1)
     const targetBlend = isMoving ? 1 : 0;
@@ -270,11 +199,7 @@
     p.animTime += dt * (2.5 + p.walkBlend * 8.5);
     if (p.deliverTimer > 0) {
       p.deliverTimer = Math.max(0, p.deliverTimer - dt);
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
 
     p.x += p.vx * dt;
     p.y += p.vy * dt;
@@ -290,35 +215,37 @@
 
     if (state.alertTimer > 0) {
       state.alertTimer = Math.max(0, state.alertTimer - dt);
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
+
+    // Check guard vision cones & player collision
+    let seenType = false;
+    for (const g of state.guards) {
+      const hit = isPointInVisionCone(p.x, p.y, g);
+      if (hit === 'collision') {
+        seenType = 'collision';
+        break;
+      }
+      if (hit === 'vision') {
+        seenType = 'vision';
+      }
+    }
+
+    if (seenType === 'collision') {
+      state.detection = Math.min(100, state.detection + 95 * dt);
+    } else if (seenType === 'vision') {
+      state.detection = Math.min(100, state.detection + 55 * dt);
+    } else {
+      state.detection = Math.max(0, state.detection - 28 * dt);
+    }
+    updateHUD();
+
+    if (state.detection >= 100) {
+      triggerFailure();
+      return;
+    }
 
     // Parcel pickup (handled via interaction key E)
     if (p.carrying) {
-      // Check guard detection zones while carrying a package
-      for (const g of state.guards) {
-        const gDist = Math.hypot(p.x - g.x, p.y - g.y);
-        if (gDist < g.radius) {
-          p.carrying = false;
-          state.score = Math.max(0, state.score - 25);
-          state.alertTimer = 1.6;
-          updateHUD();
-          spawnParcel();
-          return;
-          const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-        const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-
       // Dropoff delivery
       const dist = Math.hypot(p.x - state.dropoff.x, p.y - state.dropoff.y);
       if (dist < state.dropoff.radius + 18) {
@@ -329,20 +256,8 @@
         updateHUD();
         spawnParcel();
         spawnDropoff();
-        const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
+      }
+    }
   }
 
   function drawSkyAndCity(timeSec) {
@@ -360,11 +275,7 @@
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
 
     // Moon
     ctx.save();
@@ -384,11 +295,7 @@
     ctx.fillStyle = '#253352';
     for (let fx = 8; fx < WORLD_WIDTH; fx += 14) {
       ctx.fillRect(fx, horizonY - 18, 4, 16);
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
     ctx.fillRect(0, horizonY - 13, WORLD_WIDTH, 3);
 
     // Neighborhood houses with chimneys, doors, gardens, and warm lit windows
@@ -435,18 +342,10 @@
         if (isLit) {
           ctx.shadowColor = 'rgba(255, 207, 112, 0.55)';
           ctx.shadowBlur = 12;
-          const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+        }
         ctx.fillRect(wx, topY + 18, 16, 18);
         ctx.shadowBlur = 0;
-        const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  });
+      });
 
       // Garden shrubs flanking the front door
       ctx.fillStyle = '#12303a';
@@ -454,15 +353,7 @@
       ctx.arc(h.x + 16, horizonY - 5, 9, 0, Math.PI * 2);
       ctx.arc(h.x + h.w - 16, horizonY - 5, 9, 0, Math.PI * 2);
       ctx.fill();
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
+    }
   }
 
   function drawRoad() {
@@ -485,11 +376,7 @@
       ctx.moveTo(sx, upperSidewalkY);
       ctx.lineTo(sx, roadTop);
       ctx.stroke();
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
 
     // Asphalt road
     ctx.fillStyle = '#0c111d';
@@ -520,11 +407,7 @@
       ctx.arc(gx, WORLD_HEIGHT - 16, 16, 0, Math.PI * 2);
       ctx.arc(gx + 20, WORLD_HEIGHT - 12, 13, 0, Math.PI * 2);
       ctx.fill();
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
 
     // Streetlights
     for (const light of state.streetlights) {
@@ -550,15 +433,7 @@
       ctx.beginPath();
       ctx.arc(light.x, light.y - 44, 3.5, 0, Math.PI * 2);
       ctx.fill();
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
+    }
   }
 
   function drawObjectives() {
@@ -583,16 +458,8 @@
         ctx.fillStyle = '#e6edf7';
         ctx.fillText('[E] Pick up', state.parcel.x, state.parcel.y - 22);
         ctx.restore();
-        const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  } else {
+      }
+    } else {
       const r = state.dropoff.radius + Math.sin(state.dropoff.pulse) * 3;
       ctx.save();
       ctx.strokeStyle = '#ffb84d';
@@ -603,15 +470,7 @@
       ctx.arc(state.dropoff.x, state.dropoff.y, r, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
+    }
   }
 
   function drawPlayer() {
@@ -637,11 +496,7 @@
       ctx.beginPath();
       ctx.arc(0, 0, 14 + deliverProgress * 22, 0, Math.PI * 2);
       ctx.stroke();
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
 
     // Flashlight / headlamp beam in facing direction
     const dirAngles = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
@@ -666,18 +521,10 @@
     if (p.dir === 'left' || p.dir === 'right') {
       ctx.fillRect(-5 + legOffset, 6, 5, 9);
       ctx.fillRect(1 - legOffset, 6, 5, 9);
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  } else {
+    } else {
       ctx.fillRect(-6, 6 + legOffset * 0.6, 5, 9);
       ctx.fillRect(2, 6 - legOffset * 0.6, 5, 9);
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
 
     // Torso / courier jacket
     ctx.fillStyle = '#253863';
@@ -719,25 +566,13 @@
       ctx.roundRect(pkgX, pkgY, 12, 10, 2);
       ctx.fill();
       ctx.restore();
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  } else {
+    } else {
       const armSwing = stride * 4;
       ctx.fillRect(-12, -4 + armSwing, 4, 9);
       ctx.fillRect(8, -4 - armSwing, 4, 9);
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
 
     ctx.restore();
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
   }
 
   function drawGuards(timeSec) {
@@ -789,15 +624,7 @@
       ctx.fillStyle = '#111626';
       ctx.fillRect(-7, -17, 14, 4);
       ctx.restore();
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
+    }
   }
 
   function render(timestamp) {
@@ -817,15 +644,7 @@
       ctx.fillStyle = `rgba(255, 77, 109, ${Math.min(1, state.alertTimer)})`;
       ctx.fillText('SPOTTED BY GUARD! Package dropped.', WORLD_WIDTH / 2, 200);
       ctx.restore();
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
+    }
   }
 
   function gameLoop(timestamp) {
@@ -836,18 +655,10 @@
 
     if (!state.paused) {
       update(dt);
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
 
     render(timestamp);
     requestAnimationFrame(gameLoop);
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
   }
 
   function resetGame() {
@@ -879,32 +690,16 @@
       overlay.classList.add('hidden');
       state.lastTime = performance.now();
       requestAnimationFrame(gameLoop);
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  } else if (state.paused) {
+    } else if (state.paused) {
       state.paused = false;
       overlay.classList.add('hidden');
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
+    }
   }
 
   function idleLoop(timestamp) {
     if (state.running) return;
     render(timestamp);
     requestAnimationFrame(idleLoop);
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
   }
 
   window.addEventListener('keydown', (e) => {
@@ -912,21 +707,13 @@
       e.preventDefault();
       startGame();
       return;
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
     if (e.code === 'KeyP' && state.running) {
       state.paused = !state.paused;
       overlay.classList.toggle('hidden', !state.paused);
       startBtn.textContent = state.paused ? 'Resume' : 'Play';
       return;
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
     if (e.code === 'KeyE' && state.running && !state.paused && !state.player.carrying) {
       const p = state.player;
       const dist = Math.hypot(p.x - state.parcel.x, p.y - state.parcel.y);
@@ -934,30 +721,14 @@
         p.carrying = true;
         state.score += 25;
         updateHUD();
-        const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+      }
       return;
-      const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
-  }
+    }
     state.keys.add(e.code);
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
   });
 
   window.addEventListener('keyup', (e) => {
     state.keys.delete(e.code);
-    const pct = Math.round(state.detection);
-    detectionValueEl.textContent = `${pct}%`;
-    detectionFillEl.style.width = `${pct}%`;
-    detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
   });
 
   window.addEventListener('resize', resizeCanvas);
