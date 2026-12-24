@@ -288,9 +288,15 @@
     victoryStatsEl.classList.remove('hidden');
     instructionsListEl.classList.add('hidden');
 
-    overlayTitleEl.textContent = `LEVEL ${state.level} COMPLETE!`;
-    overlaySubtitleEl.textContent = `Package delivered! Time Bonus: +${timeBonus} | Stealth Bonus: +${stealthBonus}. Level 2 is now unlocked!`;
-    startBtn.textContent = 'Continue';
+    if (state.level >= 2) {
+      overlayTitleEl.textContent = 'NIGHT SHIFT COMPLETE!';
+      overlaySubtitleEl.textContent = `All deliveries completed! Time Bonus: +${timeBonus} | Stealth Bonus: +${stealthBonus}.`;
+      startBtn.textContent = 'Play Again';
+    } else {
+      overlayTitleEl.textContent = `LEVEL ${state.level} COMPLETE!`;
+      overlaySubtitleEl.textContent = `Package delivered! Time Bonus: +${timeBonus} | Stealth Bonus: +${stealthBonus}. Level 2 is now unlocked!`;
+      startBtn.textContent = 'Continue';
+    }
     overlay.classList.remove('hidden');
   }
   function spawnParcel() {
@@ -1230,7 +1236,7 @@
   function startGame() {
     initAudio();
     if (state.levelComplete) {
-      resetGame(2);
+      resetGame(state.level >= 2 ? 1 : 2);
     } else if (state.failed) {
       resetGame(state.level);
     }
