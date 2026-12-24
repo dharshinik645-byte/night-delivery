@@ -31,6 +31,7 @@
     levelComplete: false,
     level: 1,
     level2Unlocked: false,
+    targetDeliveries: 1,
     score: 0,
     deliveries: 0,
     detection: 0,
@@ -71,6 +72,57 @@
     },
   };
 
+  function setupLevel(level) {
+    state.level = level;
+    if (level === 1) {
+      state.targetDeliveries = 1;
+      state.guards = [
+        { x: 425, y: 315, facing: Math.PI * 0.55, fov: Math.PI / 2.8, visionRange: 120 },
+        { x: 615, y: 395, facing: -Math.PI * 0.65, fov: Math.PI / 2.8, visionRange: 125 },
+        { x: 785, y: 295, facing: Math.PI * 0.8, fov: Math.PI / 2.8, visionRange: 115 },
+      ];
+      state.obstacles = [
+        { x: 395, y: 264, w: 68, h: 30, type: 'car', color: '#2b4570' },
+        { x: 650, y: 406, w: 70, h: 30, type: 'car', color: '#3b2d54' },
+        { x: 110, y: 406, w: 66, h: 30, type: 'car', color: '#264d4d' },
+        { x: 142, y: 224, w: 26, h: 26, type: 'tree' },
+        { x: 452, y: 224, w: 26, h: 26, type: 'tree' },
+        { x: 895, y: 456, w: 28, h: 28, type: 'tree' },
+        { x: 250, y: 462, w: 54, h: 24, type: 'garden' },
+        { x: 540, y: 462, w: 54, h: 24, type: 'garden' },
+        { x: 340, y: 464, w: 72, h: 16, type: 'fence' },
+        { x: 760, y: 464, w: 80, h: 16, type: 'wall' },
+      ];
+      state.dropoff.x = 862;
+      state.dropoff.y = 238;
+    } else {
+      // Level 2: tighter pathways, additional obstacles, 4 guards, 2 deliveries
+      state.targetDeliveries = 2;
+      state.guards = [
+        { x: 320, y: 310, facing: Math.PI * 0.45, fov: Math.PI / 2.6, visionRange: 125 },
+        { x: 500, y: 385, facing: -Math.PI * 0.75, fov: Math.PI / 2.6, visionRange: 130 },
+        { x: 690, y: 305, facing: Math.PI * 0.65, fov: Math.PI / 2.6, visionRange: 125 },
+        { x: 810, y: 405, facing: -Math.PI * 0.6, fov: Math.PI / 2.6, visionRange: 120 },
+      ];
+      state.obstacles = [
+        { x: 260, y: 264, w: 68, h: 30, type: 'car', color: '#2b4570' },
+        { x: 460, y: 264, w: 68, h: 30, type: 'car', color: '#3b2d54' },
+        { x: 640, y: 406, w: 70, h: 30, type: 'car', color: '#264d4d' },
+        { x: 160, y: 406, w: 66, h: 30, type: 'car', color: '#2b4570' },
+        { x: 360, y: 335, w: 60, h: 16, type: 'wall' },
+        { x: 560, y: 335, w: 70, h: 16, type: 'fence' },
+        { x: 740, y: 345, w: 54, h: 24, type: 'garden' },
+        { x: 142, y: 224, w: 26, h: 26, type: 'tree' },
+        { x: 452, y: 224, w: 26, h: 26, type: 'tree' },
+        { x: 610, y: 224, w: 26, h: 26, type: 'tree' },
+        { x: 895, y: 456, w: 28, h: 28, type: 'tree' },
+        { x: 250, y: 462, w: 54, h: 24, type: 'garden' },
+        { x: 540, y: 462, w: 54, h: 24, type: 'garden' },
+      ];
+      state.dropoff.x = 382;
+      state.dropoff.y = 238;
+    }
+  }
   function initEnvironment() {
     state.stars = Array.from({ length: 70 }, () => ({
       x: Math.random() * WORLD_WIDTH,
@@ -94,29 +146,7 @@
       { x: 862, y: 238, label: 'Maple #6' },
     ];
 
-    // Level 1: static, patrol-free guards placed strategically around obstacles
-    state.guards = [
-      { x: 425, y: 315, facing: Math.PI * 0.55, fov: Math.PI / 2.8, visionRange: 120 },
-      { x: 615, y: 395, facing: -Math.PI * 0.65, fov: Math.PI / 2.8, visionRange: 125 },
-      { x: 785, y: 295, facing: Math.PI * 0.8, fov: Math.PI / 2.8, visionRange: 115 },
-    ];
-
-    state.obstacles = [
-      // Parked vehicles along the curbs
-      { x: 395, y: 264, w: 68, h: 30, type: 'car', color: '#2b4570' },
-      { x: 650, y: 406, w: 70, h: 30, type: 'car', color: '#3b2d54' },
-      { x: 110, y: 406, w: 66, h: 30, type: 'car', color: '#264d4d' },
-      // Trees
-      { x: 142, y: 224, w: 26, h: 26, type: 'tree' },
-      { x: 452, y: 224, w: 26, h: 26, type: 'tree' },
-      { x: 895, y: 456, w: 28, h: 28, type: 'tree' },
-      // Garden planter structures
-      { x: 250, y: 462, w: 54, h: 24, type: 'garden' },
-      { x: 540, y: 462, w: 54, h: 24, type: 'garden' },
-      // Low brick/stone walls & fences
-      { x: 340, y: 464, w: 72, h: 16, type: 'fence' },
-      { x: 760, y: 464, w: 80, h: 16, type: 'wall' },
-    ];
+    setupLevel(state.level);
   }
 
   function resizeCanvas() {
@@ -877,8 +907,7 @@
     state.player.carrying = false;
     state.parcel.x = 215;
     state.parcel.y = 350;
-    state.dropoff.x = 862;
-    state.dropoff.y = 238;
+    setupLevel(nextLevel);
     victoryStatsEl.classList.add('hidden');
     instructionsListEl.classList.remove('hidden');
     overlayTitleEl.textContent = 'NIGHT DELIVERY';
@@ -941,7 +970,14 @@
           state.deliveries += 1;
           state.score += 100;
           updateHUD();
-          triggerLevelComplete();
+          if (state.deliveries >= state.targetDeliveries) {
+            triggerLevelComplete();
+          } else {
+            state.parcel.x = 150;
+            state.parcel.y = 365;
+            state.dropoff.x = 862;
+            state.dropoff.y = 238;
+          }
         }
       }
       return;
