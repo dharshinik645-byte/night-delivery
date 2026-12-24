@@ -25,13 +25,16 @@
     player: {
       x: 160,
       y: WORLD_HEIGHT * 0.65,
-      width: 44,
-      height: 22,
+      width: 32,
+      height: 36,
       vx: 0,
       vy: 0,
-      speed: 240,
-      angle: 0,
+      speed: 220,
+      dir: 'right',
       carrying: false,
+      walkBlend: 0,
+      animTime: 0,
+      deliverTimer: 0,
     },
     parcel: {
       x: 420,
@@ -104,16 +107,31 @@
     if (state.keys.has('ArrowLeft') || state.keys.has('KeyA')) dx -= 1;
     if (state.keys.has('ArrowRight') || state.keys.has('KeyD')) dx += 1;
 
-    if (dx !== 0 || dy !== 0) {
+    const isMoving = dx !== 0 || dy !== 0;
+
+    if (isMoving) {
       const len = Math.hypot(dx, dy);
       dx /= len;
       dy /= len;
       p.vx = dx * p.speed;
       p.vy = dy * p.speed;
-      p.angle = Math.atan2(dy, dx);
+
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        p.dir = dx > 0 ? 'right' : 'left';
+      } else {
+        p.dir = dy > 0 ? 'down' : 'up';
+      }
     } else {
-      p.vx *= 0.85;
-      p.vy *= 0.85;
+      p.vx *= 0.82;
+      p.vy *= 0.82;
+    }
+
+    // Smoothly blend between idle (0) and walking (1)
+    const targetBlend = isMoving ? 1 : 0;
+    p.walkBlend += (targetBlend - p.walkBlend) * Math.min(1, dt * 12);
+    p.animTime += dt * (2.5 + p.walkBlend * 8.5);
+    if (p.deliverTimer > 0) {
+      p.deliverTimer = Math.max(0, p.deliverTimer - dt);
     }
 
     p.x += p.vx * dt;
@@ -141,6 +159,7 @@
       const dist = Math.hypot(p.x - state.dropoff.x, p.y - state.dropoff.y);
       if (dist < state.dropoff.radius + 18) {
         p.carrying = false;
+        p.deliverTimer = 0.45;
         state.deliveries += 1;
         state.score += 100;
         updateHUD();
@@ -293,60 +312,102 @@
 
   function drawPlayer() {
     const p = state.player;
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.angle);
+    const stride = Math.sin(p.animTime) * p.walkBlend;
+    const bob = Math.abs(Math.cos(p.animTime)) * p.walkBlend * 2.5 + Math.sin(p.animTime * 0.6) * (1 - p.walkBlend) * 1.1;
+    const deliverProgress = p.deliverTimer > 0 ? 1 - p.deliverTimer / 0.45 : 0;
+    const deliverLift = p.deliverTimer > 0 ? Math.sin(deliverProgress * Math.PI) * 6 : 0;
 
-    // Headlight cone
-    const beam = ctx.createRadialGradient(p.width * 0.45, 0, 4, p.width * 0.45 + 115, 0, 130);
-    beam.addColorStop(0, 'rgba(255, 238, 170, 0.45)');
+    ctx.save();
+    ctx.translate(p.x, p.y - bob - deliverLift);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(0, 16 + bob + deliverLift, 13, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Delivery action burst ring
+    if (p.deliverTimer > 0) {
+      ctx.strokeStyle = `rgba(255, 184, 77, ${1 - deliverProgress})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14 + deliverProgress * 22, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Flashlight / headlamp beam in facing direction
+    const dirAngles = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
+    ctx.save();
+    ctx.rotate(dirAngles[p.dir]);
+    const beam = ctx.createRadialGradient(8, 0, 2, 75, 0, 85);
+    beam.addColorStop(0, 'rgba(255, 238, 170, 0.28)');
     beam.addColorStop(1, 'rgba(255, 238, 170, 0)');
     ctx.fillStyle = beam;
     ctx.beginPath();
-    ctx.moveTo(p.width * 0.4, -5);
-    ctx.lineTo(p.width * 0.4 + 155, -52);
-    ctx.lineTo(p.width * 0.4 + 155, 52);
-    ctx.lineTo(p.width * 0.4, 5);
+    ctx.moveTo(6, -4);
+    ctx.lineTo(105, -36);
+    ctx.lineTo(105, 36);
+    ctx.lineTo(6, 4);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
-    // Tires
-    ctx.fillStyle = '#070a12';
-    ctx.beginPath();
-    ctx.roundRect(-p.width / 2 + 2, -p.height / 2 - 2, 11, 5, 2);
-    ctx.roundRect(p.width / 2 - 13, -p.height / 2 - 2, 11, 5, 2);
-    ctx.roundRect(-p.width / 2 + 2, p.height / 2 - 3, 11, 5, 2);
-    ctx.roundRect(p.width / 2 - 13, p.height / 2 - 3, 11, 5, 2);
-    ctx.fill();
-
-    // Delivery scooter / van body
-    ctx.fillStyle = '#1e2c4f';
-    ctx.beginPath();
-    ctx.roundRect(-p.width / 2, -p.height / 2, p.width, p.height, 7);
-    ctx.fill();
-
-    // Delivery cargo box (glows amber when carrying a parcel)
-    ctx.fillStyle = p.carrying ? '#ffb84d' : '#4deeea';
-    if (p.carrying) {
-      ctx.shadowColor = 'rgba(255, 184, 77, 0.65)';
-      ctx.shadowBlur = 12;
+    // Legs (animated stride)
+    ctx.fillStyle = '#141e38';
+    const legOffset = stride * 5;
+    if (p.dir === 'left' || p.dir === 'right') {
+      ctx.fillRect(-5 + legOffset, 6, 5, 9);
+      ctx.fillRect(1 - legOffset, 6, 5, 9);
+    } else {
+      ctx.fillRect(-6, 6 + legOffset * 0.6, 5, 9);
+      ctx.fillRect(2, 6 - legOffset * 0.6, 5, 9);
     }
-    ctx.beginPath();
-    ctx.roundRect(-p.width / 2 + 3, -p.height / 2 + 3, 16, p.height - 6, 4);
-    ctx.fill();
-    ctx.shadowBlur = 0;
 
-    // Courier helmet & shoulders
+    // Torso / courier jacket
+    ctx.fillStyle = '#253863';
+    ctx.beginPath();
+    ctx.roundRect(-9, -7, 18, 15, 5);
+    ctx.fill();
+
+    // Reflective safety stripe
+    ctx.fillStyle = '#4deeea';
+    ctx.fillRect(-8, 1, 16, 2.5);
+
+    // Head / helmet
     ctx.fillStyle = '#e6edf7';
     ctx.beginPath();
-    ctx.arc(4, 0, 7, 0, Math.PI * 2);
+    ctx.arc(0, -12, 7.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#0d1528';
-    ctx.fillRect(6, -4, 4, 8);
 
-    // Taillight
-    ctx.fillStyle = '#ff4d6d';
-    ctx.fillRect(-p.width / 2 - 1, -5, 3, 10);
+    // Visor / face direction
+    ctx.fillStyle = '#0d1528';
+    if (p.dir === 'right') ctx.fillRect(2, -14, 5, 4);
+    else if (p.dir === 'left') ctx.fillRect(-7, -14, 5, 4);
+    else if (p.dir === 'down') ctx.fillRect(-4, -11, 8, 4);
+    else ctx.fillRect(-4, -18, 8, 3);
+
+    // Arms & carried package
+    ctx.fillStyle = '#334b80';
+    if (p.carrying) {
+      // Arms raised holding package
+      const pkgX = p.dir === 'left' ? -13 : p.dir === 'right' ? 5 : -6;
+      const pkgY = p.dir === 'up' ? -16 : -2;
+      ctx.fillRect(-10, -4, 4, 8);
+      ctx.fillRect(6, -4, 4, 8);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 184, 77, 0.7)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#ffb84d';
+      ctx.beginPath();
+      ctx.roundRect(pkgX, pkgY, 12, 10, 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      const armSwing = stride * 4;
+      ctx.fillRect(-12, -4 + armSwing, 4, 9);
+      ctx.fillRect(8, -4 - armSwing, 4, 9);
+    }
 
     ctx.restore();
   }
