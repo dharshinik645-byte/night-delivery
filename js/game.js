@@ -295,20 +295,7 @@
       return;
     }
 
-    // Parcel pickup (handled via interaction key E)
-    if (p.carrying) {
-      // Dropoff delivery
-      const dist = Math.hypot(p.x - state.dropoff.x, p.y - state.dropoff.y);
-      if (dist < state.dropoff.radius + 18) {
-        p.carrying = false;
-        p.deliverTimer = 0.45;
-        state.deliveries += 1;
-        state.score += 100;
-        updateHUD();
-        spawnParcel();
-        spawnDropoff();
-      }
-    }
+    // Parcel & delivery interactions are handled via interaction key E
   }
 
   function drawSkyAndCity(timeSec) {
@@ -521,6 +508,16 @@
       ctx.arc(state.dropoff.x, state.dropoff.y, r, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
+
+      const dist = Math.hypot(p.x - state.dropoff.x, p.y - state.dropoff.y);
+      if (dist < state.dropoff.radius + 26) {
+        ctx.save();
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffd27d';
+        ctx.fillText('[E] Deliver', state.dropoff.x, state.dropoff.y - 32);
+        ctx.restore();
+      }
     }
   }
 
@@ -840,13 +837,26 @@
       startBtn.textContent = state.paused ? 'Resume' : 'Play';
       return;
     }
-    if (e.code === 'KeyE' && state.running && !state.paused && !state.player.carrying) {
+    if (e.code === 'KeyE' && state.running && !state.paused) {
       const p = state.player;
-      const dist = Math.hypot(p.x - state.parcel.x, p.y - state.parcel.y);
-      if (dist < state.parcel.radius + 32) {
-        p.carrying = true;
-        state.score += 25;
-        updateHUD();
+      if (!p.carrying) {
+        const dist = Math.hypot(p.x - state.parcel.x, p.y - state.parcel.y);
+        if (dist < state.parcel.radius + 32) {
+          p.carrying = true;
+          state.score += 25;
+          updateHUD();
+        }
+      } else {
+        const dist = Math.hypot(p.x - state.dropoff.x, p.y - state.dropoff.y);
+        if (dist < state.dropoff.radius + 26) {
+          p.carrying = false;
+          p.deliverTimer = 0.45;
+          state.deliveries += 1;
+          state.score += 100;
+          updateHUD();
+          spawnParcel();
+          spawnDropoff();
+        }
       }
       return;
     }
