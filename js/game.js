@@ -8,6 +8,7 @@
   const startBtn = document.getElementById('start-btn');
   const scoreEl = document.getElementById('score-value');
   const deliveriesEl = document.getElementById('deliveries-value');
+  const levelValueEl = document.getElementById('level-value');
   const packageStatusEl = document.getElementById('package-status');
   const targetsStatusEl = document.getElementById('targets-status');
   const timeValueEl = document.getElementById('time-value');
@@ -251,6 +252,7 @@
   }
 
   function triggerFailure(reason = 'Detection reached 100%.') {
+    playDefeatSound();
     state.running = false;
     state.failed = true;
     state.levelComplete = false;
@@ -263,6 +265,7 @@
   }
 
   function triggerLevelComplete() {
+    playVictorySound();
     state.running = false;
     state.levelComplete = true;
     state.level2Unlocked = true;
@@ -307,9 +310,74 @@
     }
   }
 
+  // Web Audio API synthesizer (no external assets required)
+  let audioCtx = null;
+  let stepTimer = 0;
+  let alertCooldown = 0;
+
+  function initAudio() {
+    if (audioCtx) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    audioCtx = new AudioContextClass();
+
+    // Subtle nighttime ambient hum
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 65;
+    gain.gain.value = 0.018;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+  }
+
+  function playTone(freq, duration = 0.12, type = 'sine', volume = 0.08, delay = 0) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  function playPickupSound() {
+    playTone(440, 0.1, 'triangle', 0.08, 0);
+    playTone(660, 0.14, 'triangle', 0.08, 0.08);
+  }
+
+  function playDeliverySound() {
+    playTone(523.25, 0.12, 'triangle', 0.09, 0);
+    playTone(659.25, 0.12, 'triangle', 0.09, 0.09);
+    playTone(783.99, 0.2, 'triangle', 0.1, 0.18);
+  }
+
+  function playAlertSound() {
+    playTone(320, 0.12, 'sawtooth', 0.05, 0);
+  }
+
+  function playVictorySound() {
+    playTone(523.25, 0.14, 'triangle', 0.1, 0);
+    playTone(659.25, 0.14, 'triangle', 0.1, 0.12);
+    playTone(783.99, 0.14, 'triangle', 0.1, 0.24);
+    playTone(1046.5, 0.3, 'triangle', 0.12, 0.36);
+  }
+
+  function playDefeatSound() {
+    playTone(260, 0.2, 'sawtooth', 0.08, 0);
+    playTone(180, 0.35, 'sawtooth', 0.08, 0.18);
+  }
+
   function updateHUD() {
     scoreEl.textContent = String(Math.round(state.score));
-    deliveriesEl.textContent = String(state.deliveries);
+    deliveriesEl.textContent = `${state.deliveries} / ${state.targetDeliveries}`;
+    if (levelValueEl) levelValueEl.textContent = `LVL ${state.level}`;
     if (state.player.carrying) {
       packageStatusEl.textContent = 'CARRYING';
       packageStatusEl.classList.remove('status-none');
@@ -474,6 +542,18 @@
     const targetBlend = isMoving ? 1 : 0;
     p.walkBlend += (targetBlend - p.walkBlend) * Math.min(1, dt * 12);
     p.animTime += dt * (2.5 + p.walkBlend * 8.5);
+    if (isMoving) {
+      stepTimer -= dt;
+      if (stepTimer <= 0) {
+        playTone(110, 0.05, 'sine', 0.03);
+        stepTimer = 0.28;
+      }
+    }
+    if (alertCooldown > 0) alertCooldown -= dt;
+    if (seenType && alertCooldown <= 0) {
+      playAlertSound();
+      alertCooldown = 0.7;
+    }
     if (p.deliverTimer > 0) {
       p.deliverTimer = Math.max(0, p.deliverTimer - dt);
     }
@@ -492,6 +572,14 @@
     state.parcel.pulse += dt * 3.5;
     for (const d of state.dropoffs) {
       d.pulse += dt * 2.5;
+    }
+
+    if (state.detection > 5) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 77, 109, ${(state.detection / 100) * 0.45})`;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      ctx.restore();
     }
 
     if (state.alertTimer > 0) {
@@ -1081,6 +1169,14 @@
       ctx.restore();
     }
 
+    if (state.detection > 5) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 77, 109, ${(state.detection / 100) * 0.45})`;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      ctx.restore();
+    }
+
     if (state.alertTimer > 0) {
       ctx.save();
       ctx.font = '700 15px system-ui, sans-serif';
@@ -1132,6 +1228,7 @@
   }
 
   function startGame() {
+    initAudio();
     if (state.levelComplete) {
       resetGame(2);
     } else if (state.failed) {
@@ -1174,6 +1271,7 @@
         if (dist < state.parcel.radius + 32) {
           p.carrying = true;
           state.score += 25;
+          playPickupSound();
           updateHUD();
         }
       } else {
@@ -1186,6 +1284,7 @@
             p.deliverTimer = 0.45;
             state.deliveries += 1;
             state.score += 100;
+            playDeliverySound();
             updateHUD();
             if (state.deliveries >= state.targetDeliveries) {
               triggerLevelComplete();
