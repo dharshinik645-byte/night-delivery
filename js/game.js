@@ -30,6 +30,7 @@
     stars: [],
     streetlights: [],
     guards: [],
+    obstacles: [],
     alertTimer: 0,
     player: {
       x: 160,
@@ -86,6 +87,23 @@
       { x: 310, y: 315, facing: Math.PI * 0.25, fov: Math.PI / 2.6, visionRange: 130 },
       { x: 585, y: 390, facing: -Math.PI * 0.75, fov: Math.PI / 2.6, visionRange: 135 },
       { x: 765, y: 290, facing: Math.PI * 0.6, fov: Math.PI / 2.6, visionRange: 125 },
+    ];
+
+    state.obstacles = [
+      // Parked vehicles along the curbs
+      { x: 395, y: 264, w: 68, h: 30, type: 'car', color: '#2b4570' },
+      { x: 650, y: 406, w: 70, h: 30, type: 'car', color: '#3b2d54' },
+      { x: 110, y: 406, w: 66, h: 30, type: 'car', color: '#264d4d' },
+      // Trees
+      { x: 142, y: 224, w: 26, h: 26, type: 'tree' },
+      { x: 452, y: 224, w: 26, h: 26, type: 'tree' },
+      { x: 895, y: 456, w: 28, h: 28, type: 'tree' },
+      // Garden planter structures
+      { x: 250, y: 462, w: 54, h: 24, type: 'garden' },
+      { x: 540, y: 462, w: 54, h: 24, type: 'garden' },
+      // Low brick/stone walls & fences
+      { x: 340, y: 464, w: 72, h: 16, type: 'fence' },
+      { x: 760, y: 464, w: 80, h: 16, type: 'wall' },
     ];
   }
 
@@ -164,6 +182,37 @@
     detectionValueEl.style.color = pct >= 70 ? '#ff4d6d' : pct >= 35 ? '#ffb84d' : '#4deeea';
   }
 
+  function resolveObstacleCollisions(p) {
+    const r = 12;
+    for (const obs of state.obstacles) {
+      const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
+      const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
+      const dx = p.x - closestX;
+      const dy = p.y - closestY;
+      const distSq = dx * dx + dy * dy;
+
+      if (distSq < r * r) {
+        const dist = Math.sqrt(distSq);
+        if (dist > 0.0001) {
+          const overlap = r - dist;
+          p.x += (dx / dist) * overlap;
+          p.y += (dy / dist) * overlap;
+        } else {
+          // Center is inside AABB; push out along shortest axis
+          const leftPen = p.x - obs.x;
+          const rightPen = obs.x + obs.w - p.x;
+          const topPen = p.y - obs.y;
+          const bottomPen = obs.y + obs.h - p.y;
+          const minPen = Math.min(leftPen, rightPen, topPen, bottomPen);
+          if (minPen === leftPen) p.x = obs.x - r;
+          else if (minPen === rightPen) p.x = obs.x + obs.w + r;
+          else if (minPen === topPen) p.y = obs.y - r;
+          else p.y = obs.y + obs.h + r;
+        }
+      }
+    }
+  }
+
   function update(dt) {
     const p = state.player;
     let dx = 0;
@@ -209,6 +258,8 @@
     const maxY = WORLD_HEIGHT - 30;
     p.x = Math.max(24, Math.min(WORLD_WIDTH - 24, p.x));
     p.y = Math.max(minY, Math.min(maxY, p.y));
+
+    resolveObstacleCollisions(p);
 
     state.parcel.pulse += dt * 3.5;
     state.dropoff.pulse += dt * 2.5;
@@ -575,6 +626,80 @@
     ctx.restore();
   }
 
+  function drawObstacles() {
+    for (const obs of state.obstacles) {
+      if (obs.type === 'car') {
+        // Parked vehicle
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.roundRect(obs.x + 2, obs.y + 4, obs.w, obs.h, 6);
+        ctx.fill();
+
+        ctx.fillStyle = obs.color || '#2b4570';
+        ctx.beginPath();
+        ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 7);
+        ctx.fill();
+
+        // Roof & windshield
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(obs.x + 14, obs.y + 4, obs.w - 28, obs.h - 8, 4);
+        ctx.fill();
+
+        // Taillights
+        ctx.fillStyle = '#ff4d6d';
+        ctx.fillRect(obs.x + 1, obs.y + 5, 3, 6);
+        ctx.fillRect(obs.x + 1, obs.y + obs.h - 11, 3, 6);
+      } else if (obs.type === 'tree') {
+        const cx = obs.x + obs.w / 2;
+        const cy = obs.y + obs.h / 2;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 8, obs.w * 0.48, obs.h * 0.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#14383b';
+        ctx.beginPath();
+        ctx.arc(cx, cy, obs.w * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1c4d4f';
+        ctx.beginPath();
+        ctx.arc(cx - 3, cy - 3, obs.w * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (obs.type === 'garden') {
+        // Raised garden planter
+        ctx.fillStyle = '#24314d';
+        ctx.beginPath();
+        ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 4);
+        ctx.fill();
+
+        ctx.fillStyle = '#14383b';
+        ctx.fillRect(obs.x + 4, obs.y + 4, obs.w - 8, obs.h - 8);
+
+        ctx.fillStyle = '#ffd27d';
+        ctx.fillRect(obs.x + 10, obs.y + 9, 4, 4);
+        ctx.fillStyle = '#4deeea';
+        ctx.fillRect(obs.x + 26, obs.y + 11, 4, 4);
+        ctx.fillStyle = '#ff7eb6';
+        ctx.fillRect(obs.x + 40, obs.y + 8, 4, 4);
+      } else if (obs.type === 'fence') {
+        ctx.fillStyle = '#2a395c';
+        ctx.fillRect(obs.x, obs.y + 5, obs.w, 4);
+        for (let fx = obs.x + 2; fx < obs.x + obs.w - 2; fx += 10) {
+          ctx.fillRect(fx, obs.y, 4, obs.h);
+        }
+      } else if (obs.type === 'wall') {
+        ctx.fillStyle = '#232e4a';
+        ctx.beginPath();
+        ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 3);
+        ctx.fill();
+        ctx.fillStyle = '#314066';
+        ctx.fillRect(obs.x + 2, obs.y + 2, obs.w - 4, 4);
+      }
+    }
+  }
+
   function drawGuards(timeSec) {
     const pulse = 0.5 + 0.5 * Math.sin(timeSec * 3);
     for (const g of state.guards) {
@@ -633,6 +758,7 @@
 
     drawSkyAndCity(timeSec);
     drawRoad();
+    drawObstacles();
     drawGuards(timeSec);
     drawObjectives();
     drawPlayer();
